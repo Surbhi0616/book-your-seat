@@ -5,14 +5,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let selectedSeat = null;
 
+  // Function to generate message with seat info
+  function generateMessage(seatId) {
+    const link = `${window.location.origin}${window.location.pathname}?seat=${seatId}`;
+    return `I booked seat ${seatId}! 🎟️ Book your seat next to me: ${link}`;
+  }
+
+  // Handle seat clicks
   seats.forEach(seat => {
     seat.addEventListener('click', () => {
-      // Remove previous selection if any
       if (selectedSeat && selectedSeat !== seat) {
         selectedSeat.classList.remove('selected');
       }
 
-      // Toggle current seat selection
       if (seat.classList.contains('selected')) {
         seat.classList.remove('selected');
         selectedSeat = null;
@@ -22,17 +27,12 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedSeat = seat;
         shareBox.style.display = 'block';
 
-        // Get seat info
         const row = seat.parentElement.querySelector('.row-label').innerText;
         const seatNumber = seat.innerText;
         const seatId = `${row}${seatNumber}`;
 
-        // Generate link
-        const link = `${window.location.origin}${window.location.pathname}?seat=${seatId}`;
-        const message = `Book your seat next to me! 🎟️\n${link}`;
-
-        // Set up copy button
         copyLinkBtn.onclick = () => {
+          const message = generateMessage(seatId);
           navigator.clipboard.writeText(message)
             .then(() => {
               copyLinkBtn.innerText = '✅ Link Copied!';
@@ -61,5 +61,3 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
-
-
