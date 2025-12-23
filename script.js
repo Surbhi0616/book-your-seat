@@ -7,38 +7,59 @@ document.addEventListener('DOMContentLoaded', () => {
 
   seats.forEach(seat => {
     seat.addEventListener('click', () => {
-
-      // Remove previous selection
-      if (selectedSeat) {
+      // Remove previous selection if any
+      if (selectedSeat && selectedSeat !== seat) {
         selectedSeat.classList.remove('selected');
       }
 
-      seat.classList.add('selected');
-      selectedSeat = seat;
+      // Toggle current seat selection
+      if (seat.classList.contains('selected')) {
+        seat.classList.remove('selected');
+        selectedSeat = null;
+        shareBox.style.display = 'none';
+      } else {
+        seat.classList.add('selected');
+        selectedSeat = seat;
+        shareBox.style.display = 'block';
 
-      // Get seat info
-      const row = seat.parentElement.querySelector('.row-label').innerText;
-      const seatNumber = seat.innerText;
-      const seatId = row + seatNumber;
+        // Get seat info
+        const row = seat.parentElement.querySelector('.row-label').innerText;
+        const seatNumber = seat.innerText;
+        const seatId = `${row}${seatNumber}`;
 
-      // Show the copy button
-      shareBox.style.display = 'block';
+        // Generate link
+        const link = `${window.location.origin}${window.location.pathname}?seat=${seatId}`;
+        const message = `Book your seat next to me! 🎟️\n${link}`;
 
-      // Generate friendly message with link
-      const link = `${window.location.origin}${window.location.pathname}?seat=${seatId}`;
-      const message = `Book your seat next to me! 🎟️\n${link}`;
-
-      copyLinkBtn.onclick = () => {
-        navigator.clipboard.writeText(message)
-          .then(() => {
-            copyLinkBtn.innerText = '✅ Link Copied!';
-            setTimeout(() => {
-              copyLinkBtn.innerText = '📩 Copy “Book your seat next to me!”';
-            }, 2000);
-          });
-      };
+        // Set up copy button
+        copyLinkBtn.onclick = () => {
+          navigator.clipboard.writeText(message)
+            .then(() => {
+              copyLinkBtn.innerText = '✅ Link Copied!';
+              setTimeout(() => {
+                copyLinkBtn.innerText = '📩 Copy “Book your seat next to me!”';
+              }, 2000);
+            })
+            .catch(err => console.error('Failed to copy: ', err));
+        };
+      }
     });
   });
+
+  // Highlight seat if URL has ?seat= parameter
+  const urlParams = new URLSearchParams(window.location.search);
+  const preSelectedSeat = urlParams.get('seat');
+  if (preSelectedSeat) {
+    seats.forEach(seat => {
+      const row = seat.parentElement.querySelector('.row-label').innerText;
+      const seatNumber = seat.innerText;
+      if (`${row}${seatNumber}` === preSelectedSeat) {
+        seat.classList.add('selected');
+        selectedSeat = seat;
+        shareBox.style.display = 'block';
+      }
+    });
+  }
 });
 
 
